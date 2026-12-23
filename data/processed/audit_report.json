@@ -1,0 +1,80 @@
+{
+  "status": "PASS_WITH_WARNINGS",
+  "n_geo_rows": 1560,
+  "n_geos": 10,
+  "n_weeks": 156,
+  "findings": [
+    {
+      "check": "missing_values",
+      "severity": "info",
+      "count": 0,
+      "details": "Zero missing values across geo-week panel."
+    },
+    {
+      "check": "geo_week_coverage",
+      "severity": "info",
+      "count": 0,
+      "details": "10 geos x 156 weeks = 1560 rows (duplicates=0)."
+    },
+    {
+      "check": "channel_taxonomy",
+      "severity": "info",
+      "count": 0,
+      "details": "All modeled channels present in taxonomy."
+    },
+    {
+      "check": "non_negativity",
+      "severity": "info",
+      "count": 0,
+      "details": "All spend/impression/click/revenue fields non-negative."
+    },
+    {
+      "check": "holiday_flags_binary",
+      "severity": "info",
+      "count": 0,
+      "details": "Verified 8 binary holiday flags."
+    },
+    {
+      "check": "spend_vs_impressions_cpm",
+      "severity": "warning",
+      "count": 2,
+      "details": "Flagged and remediated 2 CPM outlier rows (outside [0.25x, 4.0x] channel median)."
+    },
+    {
+      "check": "clicks_le_impressions",
+      "severity": "warning",
+      "count": 1,
+      "details": "Flagged and capped 1 clicks > impressions rows."
+    }
+  ],
+  "remediation_log": [
+    {
+      "check": "cpm_consistency",
+      "channel": "paid_social",
+      "week_idx": 82,
+      "geo": "Northeast",
+      "observed_cpm": 1.76,
+      "median_cpm": 9.52,
+      "old_impressions": 1846174,
+      "remediated_impressions": 340675
+    },
+    {
+      "check": "cpm_consistency",
+      "channel": "display",
+      "week_idx": 37,
+      "geo": "West_Coast",
+      "observed_cpm": 30.04,
+      "median_cpm": 4.49,
+      "old_impressions": 16371,
+      "remediated_impressions": 109438
+    },
+    {
+      "check": "clicks_le_impressions",
+      "channel": "display",
+      "week_idx": 109,
+      "geo": "Texas",
+      "old_clicks": 311325,
+      "remediated_clicks": 311075
+    }
+  ]
+}

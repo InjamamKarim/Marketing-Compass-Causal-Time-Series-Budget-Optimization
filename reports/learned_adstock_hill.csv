@@ -1,0 +1,7 @@
+channel,theta_adstock,half_life_weeks,hill_k_usd,hill_s,train_mean_spend_usd
+paid_search,0.35,0.66,15251.7,1.6,30503.4
+ctv,0.55,1.16,36514.2,1.6,19737.4
+paid_social,0.55,1.16,33588.7,1.6,18156.0
+display,0.05,0.23,14358.0,1.6,9572.0
+email,0.05,0.23,1235.3,1.6,1544.2
+radio_decoy,0.05,0.23,4507.0,1.6,2436.2

@@ -1,0 +1,189 @@
+project:
+  name: "The Marketing Compass"
+  seed: 42
+  annual_paid_budget_usd: 4000000.0
+  start_date: "2023-01-02"
+  n_weeks: 156
+  final_quarter_weeks: 13
+  freq: "W-MON"
+
+channels:
+  paid:
+    - paid_search
+    - ctv
+    - paid_social
+    - display
+  owned:
+    - email
+  decoy:
+    - radio_decoy
+  all_media:
+    - paid_search
+    - ctv
+    - paid_social
+    - display
+    - email
+    - radio_decoy
+
+# Ground-truth synthetic DGP parameters (ONLY read by generator and final lift-recovery audit,
+# NEVER passed into feature engineering or model fitting!)
+dgp:
+  base_log_revenue: 12.22        # exp(12.22) ~= $202.8k/wk organic/baseline before macro/season
+  trend_slope_per_week: 0.0012   # ~6.4%/yr organic brand growth
+  seasonality_amp_1: 0.11
+  seasonality_amp_2: 0.045
+  holiday_boosts:
+    bfcm: 0.24
+    christmas: 0.18
+    july4: 0.07
+    memorial_day: 0.05
+    labor_day: 0.06
+    back_to_school: 0.08
+    new_year: -0.09
+  macro_coefs:
+    google_trends_index: 0.055
+    consumer_confidence_z: 0.025
+  arma_ar: 0.55
+  arma_ma: 0.30
+  noise_sigma: 0.022
+  level_rw_sigma: 0.006
+  # Convex geometric adstock a_t = (1-theta)*x_t + theta*a_{t-1}
+  # Hill saturation H(a; K, S) = a^S / (K^S + a^S)
+  channel_params:
+    paid_search:
+      mean_weekly_spend: 29808.0  # ~$1.55M/yr
+      adstock_theta: 0.20
+      hill_k: 14000.0
+      hill_s: 1.80
+      beta: 0.145
+      cpm_usd: 18.0
+      ctr: 0.042
+      cvr: 0.032
+    ctv:
+      mean_weekly_spend: 19231.0  # ~$1.00M/yr
+      adstock_theta: 0.65
+      hill_k: 36000.0
+      hill_s: 1.25
+      beta: 0.560
+      cpm_usd: 26.0
+      ctr: 0.004
+      cvr: 0.018
+    paid_social:
+      mean_weekly_spend: 18269.0  # ~$0.95M/yr
+      adstock_theta: 0.45
+      hill_k: 24000.0
+      hill_s: 1.35
+      beta: 0.220
+      cpm_usd: 9.5
+      ctr: 0.014
+      cvr: 0.022
+    display:
+      mean_weekly_spend: 9615.0   # ~$0.50M/yr
+      adstock_theta: 0.25
+      hill_k: 14000.0
+      hill_s: 1.20
+      beta: 0.060
+      cpm_usd: 4.5
+      ctr: 0.003
+      cvr: 0.012
+    email:
+      mean_weekly_spend: 1538.0   # ~$0.08M/yr ESP + creative cost
+      adstock_theta: 0.15
+      hill_k: 1600.0
+      hill_s: 1.20
+      beta: 0.038
+      cpm_usd: 1.2
+      ctr: 0.035
+      cvr: 0.055
+    radio_decoy:
+      mean_weekly_spend: 2500.0   # test pilot spend with ZERO true lift
+      adstock_theta: 0.30
+      hill_k: 2500.0
+      hill_s: 1.20
+      beta: 0.000
+      cpm_usd: 11.0
+      ctr: 0.002
+      cvr: 0.008
+
+geo:
+  shares:
+    Northeast: 0.16
+    West_Coast: 0.15
+    Southeast: 0.13
+    Midwest: 0.12
+    Southwest: 0.11
+    Mid_Atlantic: 0.09
+    Texas: 0.08
+    Pacific_NW: 0.06
+    Mountain: 0.05
+    Plains: 0.05
+  holdout:
+    channel: "ctv"
+    treated_geos:
+      - Midwest
+      - Southwest
+      - Mid_Atlantic
+    start_week_idx: 144  # Weeks 144..147 (4 clean Oct 2025 weeks inside final quarter)
+    n_weeks: 4
+    spend_multiplier: 0.0
+
+audit:
+  cpm_lower_ratio: 0.25
+  cpm_upper_ratio: 4.0
+  min_impression_ratio: 0.0
+
+features:
+  # Candidate adstock & Hill grids explored strictly on the TRAIN split (no leakage!)
+  adstock_grid: [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75]
+  hill_k_quantiles: [0.50, 0.80, 1.15, 1.50, 1.85]
+  hill_s_grid: [1.15, 1.35, 1.60]
+  fourier_k: 3
+  seasonal_period: 52.18
+
+models:
+  arma_order: [1, 0, 1]
+  varx_maxlags: 3
+  varx_irf_horizon: 10
+  bsts:
+    n_chains: 4
+    n_warmup: 600
+    n_samples: 600          # per chain -> 2,400 total posterior draws
+    zellner_g: 80.0
+    prior_inclusion_prob: 0.55
+    level_ig_a: 4.0
+    level_ig_b: 0.00010
+    slope_ig_a: 4.0
+    slope_ig_b: 0.0000008
+    season_ig_a: 4.0
+    season_ig_b: 0.000012
+    obs_ig_a: 4.0
+    obs_ig_b: 0.0012
+  ml_challenger:
+    max_depth: 3
+    learning_rate: 0.05
+    max_iter: 160
+    min_samples_leaf: 8
+
+backtest:
+  horizon: 4
+  purge_gap: 4
+  n_folds: 4
+  placebo_week_indices: [78, 96, 114]
+
+sensitivity:
+  prior_inclusion_probs: [0.25, 0.50, 0.65, 0.85]
+  zellner_g_values: [10.0, 50.0, 200.0]
+  level_scale_multipliers: [0.5, 1.0, 2.0]
+
+optimization:
+  n_posterior_draws: 400
+  guardrail_low_frac: 0.50
+  guardrail_high_frac: 1.65
+  targeted_shift_frac: 0.20
+  new_customer_revenue_share:
+    paid_search: 0.42
+    ctv: 0.78
+    paid_social: 0.68
+    display: 0.62
+    email: 0.18
+    radio_decoy: 0.50

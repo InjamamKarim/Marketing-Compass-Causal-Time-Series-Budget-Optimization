@@ -1,0 +1,7 @@
+channel,category,funnel_stage,expected_carryover,last_click_bias
+paid_search,paid,lower,short,severe_overcredit_cannibalization
+ctv,paid,upper,long,severe_undercredit_view_through
+paid_social,paid,mid,medium,moderate_undercredit
+display,paid,upper_mid,short,slight_undercredit
+email,owned,bottom_crm,very_short,extreme_overcredit_warm_buyers
+radio_decoy,decoy_test,offline,short,none_zero_true_effect
